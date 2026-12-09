@@ -103,6 +103,14 @@ double? parseAmount(String? input) {
   return double.tryParse(input ?? '');
 }
 
+/// Validates that a claim amount is a positive number
+///
+/// [amount] The parsed claim amount (null if the input was not a number)
+/// Returns true if the amount is greater than 0, false otherwise
+bool isValidClaimAmount(double? amount) {
+  return amount != null && amount > 0;
+}
+
 /// Calculates the policy renewal date (1 year from start)
 ///
 /// [policy] The insurance policy
