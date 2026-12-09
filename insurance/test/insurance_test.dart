@@ -34,6 +34,25 @@ void main() {
       expect(claim.status, AppConstants.claimStatusApproved);
     });
 
+    // Issue #1: the claim status was not displayed (description was shown instead)
+    test('Claim toString should display the claim status, not the description', () {
+      final claim = Claim(
+        id: 1001,
+        policyId: 1,
+        claimAmount: 5000.00,
+        description: 'Vehicle collision damage',
+        status: AppConstants.claimStatusApproved,
+        filedDate: DateTime(2024, 8, 10),
+      );
+      final text = claim.toString();
+      expect(text, contains('Status: ${AppConstants.claimStatusApproved}'));
+      expect(text, isNot(contains('Status: Vehicle collision damage')));
+      expect(
+        text,
+        'Claim #1001 | Policy #1 | Amount: \$5000.0 | Status: Approved | Filed: 2024-08-10',
+      );
+    });
+
     test('Task should be created with correct properties', () {
       final task = Task(
         id: 101,
@@ -219,6 +238,20 @@ void main() {
       expect(parseAmount('0'), 0.0);
       expect(parseAmount('abc'), isNull);
       expect(parseAmount(null), isNull);
+    });
+
+    // Issue #2: valid positive amounts were rejected when filing a claim
+    test('isValidClaimAmount should accept positive amounts', () {
+      expect(isValidClaimAmount(1000.0), isTrue);
+      expect(isValidClaimAmount(0.01), isTrue);
+      expect(isValidClaimAmount(parseAmount('2500')), isTrue);
+    });
+
+    test('isValidClaimAmount should reject zero, negative and non-numeric amounts', () {
+      expect(isValidClaimAmount(0.0), isFalse);
+      expect(isValidClaimAmount(-500.0), isFalse);
+      expect(isValidClaimAmount(null), isFalse);
+      expect(isValidClaimAmount(parseAmount('abc')), isFalse);
     });
   });
 
